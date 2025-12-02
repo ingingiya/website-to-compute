@@ -1,0 +1,28 @@
+from flask import Flask, jsonify, request, send_file
+from flask_cors import CORS
+import os
+
+app = Flask(__name__)
+CORS(app)
+
+votes = {"ott":0, "bollywood":0}
+
+@app.route("/vote", methods=["POST"])
+def vote():
+    data = request.json
+    category = data.get("category")
+    if category not in votes:
+        return jsonify({"error":"Invalid category"}), 400
+    votes[category] += 1
+    return jsonify(votes)
+
+@app.route("/results", methods=["GET"])
+def results():
+    return jsonify(votes)
+
+@app.route("/")
+def home():
+    return send_file("index.html")
+    
+if __name__ == "__main__":
+    app.run(debug=True)
